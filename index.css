@@ -1,197 +1,384 @@
-/* ── Base ─────────────────────────────────────────── */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
+@font-face{font-family:Story;src:url(assets/fonts/cormorant-garamond.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Story;src:url(assets/fonts/cormorant-garamond-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:Hand;src:url(assets/fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Text;src:url(assets/fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+
+:root {
+    --paper:#fff9ed;
+    --cream:#fff0d9;
+    --ink:#1a3441;
+    --rust:#b5412b;
+    --red:#d65036;
+    --fine:#756250;
+    --rule:#b9a18469;
+    --pad:clamp(24px,4.3vw,90px);
+    --rail:clamp(162px,22svh,230px);
+    color:var(--ink);
+    background:var(--paper);
+    font:400 16px/1.4 Text,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+button {
+    font:inherit;
+    color:inherit;
+    background:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+}
+button:focus-visible { outline:3px solid #226182; outline-offset:4px; border-radius:8px }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+svg { display:block; fill:currentColor }
+.book {
+    height:100vh;
+    height:100svh;
+    min-height:610px;
+    display:grid;
+    grid-template-rows:1fr var(--rail);
+    isolation:isolate;
+    overflow:hidden;
 }
 
-body {
-    margin: 0;
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 30%, #f48fb1 70%, #ec407a 100%);
-    background-attachment: fixed;
-    min-height: 100vh;
-    color: #4a1a2e;
+/* The illustration is always kept in its original two-to-one proportions. */
+.spread {
+    position:relative;
+    container-type:size;
+    isolation:isolate;
+    overflow:hidden;
+    background:var(--cream);
+    touch-action:pan-y pinch-zoom;
+}
+.landscape {
+    --painting:min(100cqw,244cqh);
+    width:var(--painting);
+    aspect-ratio:2;
+    position:absolute;
+    right:0;
+    bottom:min(0px,calc((100cqh - var(--painting) / 2) * .55));
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:pointer;
+}
+.landscape img,.landscape canvas {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+.landscape img { opacity:0; transition:opacity .72s ease-in-out }
+.landscape img.visible { opacity:1 }
+.landscape canvas { z-index:2 }
+.spread::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(90deg,#fff6e5bd 0%,#fff4dd9c 25%,transparent 45%);
+}
+@container (aspect-ratio < 2/1) {
+    .landscape { mask-image:linear-gradient(transparent,#000 min(16%,14cqh)) }
+}
+@container (aspect-ratio > 244/100) {
+    .landscape { mask-image:linear-gradient(90deg,transparent,#000 25%) }
+}
+/* The kite reaches the very top of its page. Keep its sky and crop the sand. */
+@container (aspect-ratio >= 2/1) {
+    .landscape [data-scene="nolan"],[data-scene="nolan"].visible ~ canvas {
+        inset:calc((100% - 100cqh) * .45) 0 auto auto;
+        width:min(100%,218cqh);
+        height:auto;
+        aspect-ratio:2;
+        mask-image:linear-gradient(90deg,transparent,#000 24%);
+    }
 }
 
-.page {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 20px;
+/* Hand-lettered cover and reading controls */
+header,.tools,.wordmark,.all,.circle { display:flex; align-items:center }
+header {
+    position:absolute;
+    z-index:4;
+    left:max(var(--pad),env(safe-area-inset-left));
+    right:max(var(--pad),env(safe-area-inset-right));
+    top:max(clamp(16px,4.5cqh,46px),env(safe-area-inset-top));
+    justify-content:space-between;
+    pointer-events:none;
 }
-
-/* ── Floating hearts ─────────────────────────────── */
-.floating-hearts {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 0;
+header button { pointer-events:auto }
+.wordmark { font:600 clamp(28px,2.4vw,40px)/1 Hand,cursive; gap:8px; transform:rotate(-3deg); padding-block:5px }
+.wordmark svg { width:1.22em; color:var(--red); transition:transform .3s }
+.wordmark:hover svg { transform:rotate(-10deg) scale(1.14) }
+.tools { gap:12px }
+.circle,.all {
+    justify-content:center;
+    min-height:44px;
+    border-radius:50px;
+    transition:background-color .22s,transform .22s,border-color .22s;
 }
-
-.heart {
-    position: absolute;
-    bottom: -40px;
-    color: rgba(255, 255, 255, 0.25);
-    animation: floatUp linear infinite;
+.circle { width:46px; height:46px; border:1px solid #85634159 }
+.all { padding:0 18px; gap:9px; font-weight:600; font-size:15px; height:46px }
+.tools button { background:#fffaeeeb; box-shadow:0 2px 12px #5337131c; border:1px solid #fff9ef91 }
+.circle svg,.all svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round }
+.all svg { width:20px; height:20px }
+.motion svg { stroke-width:2.8 }
+.motion .play { display:none; fill:currentColor; stroke-width:1.4 }
+.paused .play { display:block }
+.paused .pause { display:none }
+@media (hover:hover) {
+    .circle:hover,.all:hover { background:white; transform:translateY(-2px); border-color:#8c684490 }
 }
+.circle:active,.all:active { transform:scale(.94) }
 
-.heart:nth-child(1) { left: 5%;  font-size: 18px; animation-duration: 12s; animation-delay: 0s; }
-.heart:nth-child(2) { left: 15%; font-size: 24px; animation-duration: 10s; animation-delay: 2s; }
-.heart:nth-child(3) { left: 30%; font-size: 14px; animation-duration: 14s; animation-delay: 4s; }
-.heart:nth-child(4) { left: 45%; font-size: 20px; animation-duration: 11s; animation-delay: 1s; }
-.heart:nth-child(5) { left: 60%; font-size: 16px; animation-duration: 13s; animation-delay: 3s; }
-.heart:nth-child(6) { left: 72%; font-size: 22px; animation-duration: 9s;  animation-delay: 5s; }
-.heart:nth-child(7) { left: 85%; font-size: 18px; animation-duration: 15s; animation-delay: 2s; }
-.heart:nth-child(8) { left: 93%; font-size: 14px; animation-duration: 11s; animation-delay: 6s; }
-
-@keyframes floatUp {
-    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
-    10%  { opacity: 1; }
-    90%  { opacity: 1; }
-    100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+/* Live chapter */
+.chapter {
+    position:absolute;
+    inset:0 auto 0 0;
+    z-index:3;
+    width:43%;
+    display:grid;
+    align-items:center;
+    text-align:center;
+    pointer-events:none;
 }
-
-/* ── Hero ────────────────────────────────────────── */
-.hero {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 60px 20px 40px;
+.copy {
+    --title:min(8.9cqw,16.9cqh);
+    --day:min(3.7cqw,7cqh);
+    padding-top:2.4cqh;
+    animation:turn-in .72s cubic-bezier(.16,.76,.25,.99) both;
 }
-
-.hero-icon {
-    font-size: 48px;
-    animation: pulse 1.8s ease-in-out infinite;
-    margin-bottom: 12px;
+@keyframes turn-in { from{opacity:0;transform:translateY(13px)} to{opacity:1;transform:none} }
+h1 {
+    font:600 var(--title)/.85 Story,Georgia,serif;
+    letter-spacing:-.057em;
+    text-wrap:balance;
 }
-
-@keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.15); }
+h1 span { display:block; padding-top:.03em }
+h1 i { font-weight:500; font-size:.83em; color:var(--rust); letter-spacing:-.07em }
+h1 .intro {
+    font:500 .5em/1 Hand,cursive;
+    letter-spacing:-.035em;
+    color:var(--rust);
+    transform:rotate(-4deg);
+    margin-bottom:.15em;
 }
-
-.hero-title {
-    font-size: 52px;
-    font-weight: 700;
-    margin: 0;
-    color: #fff;
-    text-shadow: 0 2px 12px rgba(150, 30, 70, 0.35);
-    letter-spacing: 1px;
+[data-page="engagement"] h1 { font-size:calc(var(--title) * .74) }
+[data-page="marriage"] h1 { font-size:calc(var(--title) * .96) }
+.keepsake {
+    pointer-events:auto;
+    min-height:44px;
+    width:min(17vw,31cqh);
+    margin:clamp(9px,3.9cqh,36px) auto clamp(3px,1.35cqh,16px);
+    color:var(--red);
+    display:grid;
+    align-items:center;
 }
+.keepsake svg { width:100% }
+.pulse { transform-box:fill-box; transform-origin:center; animation:beat 3.6s ease-in-out infinite }
+@keyframes beat { 0%,24%,100%{transform:scale(.98)}10%,19%{transform:scale(1.16)}14%{transform:scale(1.03)} }
+.total { font:500 calc(var(--day) * .745)/1.18 Story,Georgia,serif; letter-spacing:-.035em }
+.total strong { font-size:var(--day); font-weight:650; color:var(--rust); letter-spacing:-.045em; margin-right:.055em; font-variant-numeric:lining-nums }
+.total em { font-weight:550 }
+.elapsed { font-size:clamp(15px,min(1.36cqw,2.9cqh),26px); font-weight:450; margin-top:1.22cqh; color:#39505a; letter-spacing:.012em }
+.elapsed span { white-space:nowrap }
+.elapsed span+span::before { content:"·"; color:var(--rust); margin:0 .58em; font-weight:700 }
 
-.amp {
-    font-style: italic;
-    font-weight: 400;
-    opacity: 0.85;
-    margin: 0 4px;
-}
-
-.hero-subtitle {
-    font-size: 20px;
-    font-weight: 400;
-    margin: 12px 0 0;
-    color: rgba(255, 255, 255, 0.9);
-    font-style: italic;
-    letter-spacing: 0.5px;
-}
-
-/* ── Timeline / Cards ────────────────────────────── */
+/* A continuous paper strip connects the five painted keepsakes. */
 .timeline {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding: 20px 0 40px;
+    position:relative;
+    z-index:4;
+    background:var(--paper);
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:clamp(10px,4vw,80px);
+    padding:0 max(var(--pad),calc((100% - 1640px) / 2)) env(safe-area-inset-bottom);
+    --icon:clamp(64px,9.35svh,96px);
 }
-
-.card {
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 28px 32px;
-    box-shadow: 0 4px 24px rgba(150, 30, 70, 0.12);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+.timeline::before {
+    content:"";
+    position:absolute;
+    top:-14px;
+    width:100%;
+    height:16px;
+    background:var(--paper);
+    mask:url(assets/edge.svg) repeat-x bottom left / 700px 100%;
 }
-
-.card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 32px rgba(150, 30, 70, 0.2);
+.moments { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:relative; height:100% }
+.moments button {
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding-bottom:6px;
+    min-height:44px;
 }
-
-.card-icon {
-    font-size: 36px;
-    margin-bottom: 8px;
+.moments button::after {
+    content:"";
+    position:absolute;
+    top:calc(50% - 1.5em);
+    width:calc(100% - var(--icon) * 1.26);
+    height:20px;
+    left:calc(50% + var(--icon) * .63);
+    background:url(assets/thread.svg) center / 100% 100% no-repeat;
+    pointer-events:none;
 }
-
-.card-label {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 4px;
-    color: #c2185b;
+.moments button:nth-child(even)::after { transform:scaleY(-1) }
+.moments button:last-child::after { display:none }
+.spot {
+    display:block;
+    width:var(--icon);
+    height:calc(var(--icon) * 1.12);
+    margin-block:calc(var(--icon) * -.07);
+    background:url("assets/objects.webp") var(--position,0%) 50% / 500% auto no-repeat;
+    flex:none;
+    transition:transform .48s cubic-bezier(.16,1.65,.36,1);
 }
-
-.card-date {
-    font-size: 14px;
-    margin: 0 0 12px;
-    color: #9e9e9e;
-    font-style: italic;
+[data-id="engagement"] { --position:25% }
+[data-id="marriage"] { --position:50% }
+[data-id="nolan"] { --position:75% }
+[data-id="nolan"] .spot { clip-path:inset(0 12%) }
+[data-id="saiya"] { --position:100% }
+.name {
+    position:relative;
+    font:700 clamp(23px,min(2vw,3.25svh),34px)/1.18 Story,Georgia,serif;
+    letter-spacing:-.018em;
+    transition:color .2s;
 }
-
-.card-value {
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0;
-    color: #4a1a2e;
-    line-height: 1.5;
+.moments time { font-size:clamp(13px,min(1.08vw,1.84svh),17px); color:var(--fine); margin-top:4px }
+[aria-current] .name { color:var(--rust) }
+[aria-current] .name::before {
+    position:absolute;
+    content:"";
+    height:7px;
+    left:-5%;
+    bottom:-4px;
+    width:110%;
+    background:var(--red);
+    clip-path:polygon(0% 81%,10% 56%,25% 36%,50% 30%,70% 32%,93% 48%,100% 68%,90% 66%,49% 59%,30% 62%,14% 75%,5% 92%);
+    animation:sketch .4s ease-out both;
+    transform-origin:left;
 }
-
-/* ── Footer ──────────────────────────────────────── */
-.footer {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 20px 0 40px;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 14px;
-    font-style: italic;
+@keyframes sketch { from{transform:scaleX(0)} }
+.moments [aria-current] .spot { transform:translateY(-3px) scale(1.11) rotate(-5deg) }
+@media (hover:hover) {
+    .moments button:hover .spot { transform:translateY(-5px) scale(1.125) rotate(6deg) }
+    .moments button:hover .name { color:var(--rust) }
 }
+.moments button:active .spot { transform:scale(.94) }
 
-.footer p {
-    margin: 0;
+/* All five counters in one place */
+dialog {
+    --icon:54px;
+    width:min(580px,94vw);
+    max-width:none;
+    max-height:90svh;
+    padding:clamp(24px,4vw,40px);
+    border:0;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:22px;
+    box-shadow:0 22px 100px #17273638;
+    overscroll-behavior:contain;
 }
+dialog[open] { animation:turn-in .35s ease-out both }
+dialog::backdrop { background:#172d3b75; backdrop-filter:blur(7px) }
+.close { position:absolute; top:18px; right:18px; width:44px; height:44px; border:none }
+h2 { font:650 clamp(28px,4vw,39px)/1 Story,Georgia,serif; letter-spacing:-.045em; margin-right:36px }
+h2 em,footer span { color:var(--rust) }
+.as-of { margin:10px 0 22px; color:var(--fine); font-size:14px }
+.dates button { display:flex; align-items:center; width:100%; text-align:left; padding:15px 0; border-top:1px solid var(--rule); gap:13px }
+.dates button:hover .name { color:var(--rust) }
+.date-label,.details { display:grid; gap:3px }
+.dates .name { font-size:24px }
+.dates time,.details small { font-size:14px; color:var(--fine) }
+.details { text-align:right; margin-left:auto }
+.details strong { font-size:17px; font-weight:600 }
+footer { font:500 24px/1 Hand,cursive; margin-top:22px; text-align:center }
 
-/* ── Responsive ──────────────────────────────────── */
-@media only screen and (max-width: 768px) {
-    .hero {
-        padding: 40px 16px 28px;
+/* Portrait layout keeps both cats in frame. */
+@media (max-aspect-ratio:11/10), (max-width:720px) and (min-height:570px) {
+    :root { --rail:clamp(114px,16.5svh,175px); --pad:5.2vw }
+    .book { min-height:628px }
+    .landscape {
+        --painting:clamp(100cqw,119cqh,161cqw);
+        bottom:0;
+        mask-image:linear-gradient(transparent 0%,#000 21%);
     }
-
-    .hero-title {
-        font-size: 36px;
+    .spread::after { background:linear-gradient(180deg,#fff6e5b0,transparent 70%) }
+    .chapter { width:100%; bottom:min(72vw,53cqh); padding-top:clamp(64px,10cqh,88px) }
+    .copy { --title:min(18.5vw,13cqh); --day:min(9.3vw,6cqh); padding-top:0 }
+    .keepsake { width:min(34vw,22cqh); margin:1.6cqh auto .35cqh }
+    .elapsed { font-size:clamp(14px,3.65vw,19px); margin-top:.86cqh }
+    .timeline { --icon:clamp(48px,12vw,80px); padding-inline:3vw; gap:1vw }
+    .name { font-size:clamp(17px,3.65vw,25px) }
+    .moments time { font-size:clamp(10.5px,2.2vw,14px) }
+    @media (min-aspect-ratio:52/100) {
+        [data-page="together"] h1 { font-size:min(12.7vw,11.4cqh) }
+        [data-page="together"] h1 span { display:inline }
+        .keepsake { margin-block:1.4cqh 0 }
+        .chapter { bottom:54cqh }
     }
-
-    .hero-subtitle {
-        font-size: 16px;
-    }
-
-    .card {
-        padding: 20px 20px;
-    }
-
-    .card-label {
-        font-size: 20px;
-    }
-
-    .card-value {
-        font-size: 15px;
-    }
-
-    .page {
-        padding: 0 12px;
-    }
+}
+@media (max-width:760px) {
+    .timeline { grid-template-columns:1fr; padding-inline:1.1vw }
+    .timeline .circle { display:none }
+    .tools { gap:7px }
+    .tools button { height:41px; min-height:41px }
+    .motion { width:41px }
+    .all { padding-inline:13px; gap:6px; font-size:13px }
+    .all svg { width:18px }
+    .wordmark { font-size:26px; gap:5px }
+    .moments time { white-space:nowrap }
+    .moments button::after { height:10px; top:calc(50% - 1.4em) }
+}
+@media (max-width:525px) {
+    dialog { --icon:38px; padding:26px 18px }
+    .close { top:12px; right:10px }
+    .dates button { gap:8px; padding:13px 0 }
+    .dates .name { font-size:21px }
+    .dates time,.details small { font-size:clamp(11.5px,3.1vw,13px) }
+    .details strong { font-size:15px }
+    .moments button::after { width:calc(100% - var(--icon) * 1.06); left:calc(50% + var(--icon) * .53) }
+}
+@media (max-width:370px) {
+    .dates .spot { display:none }
+    .moments time { font-size:9.6px }
+    .name { font-size:15.5px }
+    .wordmark { font-size:23px }
+}
+@media (max-width:525px) and (max-height:700px) {
+    :root { --rail:100px }
+    .book { min-height:560px }
+    .landscape { --painting:min(159cqw,112cqh) }
+    header { top:max(10px,env(safe-area-inset-top)) }
+    .chapter { bottom:min(72vw,50cqh); padding-top:51px }
+    .copy { --title:12cqh }
+    [data-page="together"] h1 { font-size:12.7vw }
+    [data-page="together"] h1 span { display:inline }
+    .keepsake { margin:1cqh auto 0; min-height:36px }
+    .timeline { --icon:42px }
+    .moments button { padding:0 }
+}
+@media (min-aspect-ratio:11/10) and (max-height:610px) {
+    :root { --rail:clamp(94px,22svh,130px); --pad:3.5vw }
+    .book { min-height:360px }
+    .timeline { --icon:clamp(39px,10svh,60px) }
+    .name { font-size:clamp(17px,4svh,22px) }
+    .moments time { font-size:12px; margin-top:1px }
+    header { top:10px }
+    .wordmark { font-size:23px }
+    .copy { --title:min(8vw,15.3cqh); padding-top:7cqh }
+    .keepsake { min-height:27px; margin:1.4cqh auto .4cqh; width:22cqh }
+    .elapsed { font-size:clamp(11px,2vw,14px) }
+}
+.paused .pulse,.paused .copy,.paused .name::before,.paused dialog[open] { animation:none }
+.paused .landscape img,.paused .spot { transition:none }
+.paused .landscape,.paused .keepsake { cursor:default }
+@media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none!important; transition:none!important }
 }
