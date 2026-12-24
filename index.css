@@ -309,6 +309,14 @@ footer { font:500 24px/1 Hand,cursive; margin-top:22px; text-align:center }
         bottom:0;
         mask-image:linear-gradient(transparent 0%,#000 21%);
     }
+    /* Leave space for Nora's curled tail at the left edge of the cover. */
+    .landscape [data-scene="together"],[data-scene="together"].visible ~ canvas {
+        inset:auto 0 0 auto;
+        width:min(100%,154cqw);
+        height:auto;
+        aspect-ratio:2;
+        mask-image:linear-gradient(transparent,#000 13%);
+    }
     .spread::after { background:linear-gradient(180deg,#fff6e5b0,transparent 70%) }
     .chapter { width:100%; bottom:min(72vw,53cqh); padding-top:clamp(64px,10cqh,88px) }
     .copy { --title:min(18.5vw,13cqh); --day:min(9.3vw,6cqh); padding-top:0 }
