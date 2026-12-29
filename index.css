@@ -113,6 +113,7 @@ header button { pointer-events:auto }
 .wordmark svg { width:1.22em; color:var(--red); transition:transform .3s }
 .wordmark:hover svg { transform:rotate(-10deg) scale(1.14) }
 .tools { gap:12px }
+.language { font-size:14px; font-weight:600; white-space:nowrap }
 .circle,.all {
     justify-content:center;
     min-height:44px;
@@ -289,7 +290,7 @@ dialog[open] { animation:turn-in .35s ease-out both }
 dialog::backdrop { background:#172d3b75; backdrop-filter:blur(7px) }
 .close { position:absolute; top:18px; right:18px; width:44px; height:44px; border:none }
 h2 { font:650 clamp(28px,4vw,39px)/1 Story,Georgia,serif; letter-spacing:-.045em; margin-right:36px }
-h2 em,footer span { color:var(--rust) }
+h2 em,footer span:nth-child(2) { color:var(--rust) }
 .as-of { margin:10px 0 22px; color:var(--fine); font-size:14px }
 .dates button { display:flex; align-items:center; width:100%; text-align:left; padding:15px 0; border-top:1px solid var(--rule); gap:13px }
 .dates button:hover .name { color:var(--rust) }
@@ -337,7 +338,8 @@ footer { font:500 24px/1 Hand,cursive; margin-top:22px; text-align:center }
     .timeline .circle { display:none }
     .tools { gap:7px }
     .tools button { height:41px; min-height:41px }
-    .motion { width:41px }
+    .tools .circle { width:41px }
+    .language { font-size:13px }
     .all { padding-inline:13px; gap:6px; font-size:13px }
     .all svg { width:18px }
     .wordmark { font-size:26px; gap:5px }
@@ -352,6 +354,10 @@ footer { font:500 24px/1 Hand,cursive; margin-top:22px; text-align:center }
     .dates time,.details small { font-size:clamp(11.5px,3.1vw,13px) }
     .details strong { font-size:15px }
     .moments button::after { width:calc(100% - var(--icon) * 1.06); left:calc(50% + var(--icon) * .53) }
+}
+@media (max-width:380px) {
+    .all { width:41px; padding:0 }
+    .all span { display:none }
 }
 @media (max-width:370px) {
     .dates .spot { display:none }
@@ -383,6 +389,34 @@ footer { font:500 24px/1 Hand,cursive; margin-top:22px; text-align:center }
     .copy { --title:min(8vw,15.3cqh); padding-top:7cqh }
     .keepsake { min-height:27px; margin:1.4cqh auto .4cqh; width:22cqh }
     .elapsed { font-size:clamp(11px,2vw,14px) }
+}
+/* Keep the Latin signature and use local Chinese typefaces for the story. */
+:root:lang(zh) {
+    --song:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;
+    --kai:"Kaiti SC",STKaiti,KaiTi,var(--song);
+    font-family:Text,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+:lang(zh) .wordmark { font:600 clamp(19px,2vw,32px)/1.2 var(--kai); letter-spacing:.03em }
+:lang(zh) .wordmark svg { width:1.48em }
+:lang(zh) .copy:not([data-page="together"]) h1 {
+    font:600 calc(var(--title) * .89)/1.2 var(--song);
+    letter-spacing:.08em;
+    text-indent:.08em;
+}
+:lang(zh) .copy:is([data-page="engagement"],[data-page="marriage"]) h1 {
+    font-size:calc(var(--title) * .72);
+}
+:lang(zh) .total { font:600 calc(var(--day) * .56)/1.3 var(--song); letter-spacing:.02em }
+:lang(zh) .total strong { font-family:Story,Georgia,serif; line-height:1; margin-inline:.19em .05em }
+:lang(zh) .total em,:lang(zh) h2 em { font-style:normal }
+:lang(zh) .name { font-family:var(--song); font-size:clamp(16px,min(1.7vw,2.7svh),30px); letter-spacing:.04em }
+:lang(zh) .dates .name { font-size:21px }
+:lang(zh) h2 { font:600 clamp(23px,4vw,34px)/1.25 var(--song); letter-spacing:.02em }
+:lang(zh) footer { font:500 19px/1.3 var(--kai) }
+@media (max-width:760px) {
+    :lang(zh) .wordmark { font-size:18px; gap:4px }
+    :lang(zh) .name { font-size:clamp(15px,3.8vw,20px) }
+    :lang(zh) .dates .name { font-size:18px }
 }
 .paused .pulse,.paused .copy,.paused .name::before,.paused dialog[open] { animation:none }
 .paused .landscape img,.paused .spot { transition:none }
